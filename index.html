@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rooster">
+<title>Rooster</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg2: #1a1a2e;
+    --bg3: #16213e;
+    --surface: #1e2040;
+    --surface2: #252850;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0f0f8;
+    --text2: #9090b8;
+    --text3: #5a5a80;
+    --accent: #6c63ff;
+    --accent2: #4ecdc4;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* SETUP SCREEN */
+  #setup {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 0 1.5rem 2rem;
+  }
+
+  .setup-header {
+    padding: 3.5rem 0 2rem;
+    text-align: center;
+  }
+
+  .setup-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 28px;
+  }
+
+  .setup-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  .setup-header p {
+    font-size: 15px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .setup-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .setup-step h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .setup-step p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .field-group {
+    margin-bottom: 0.75rem;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-size: 15px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus { border-color: var(--accent); }
+
+  .child-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .child-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .child-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .child-header span {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 1rem;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.4; }
+
+  .info-box {
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+    margin-top: 0.75rem;
+  }
+
+  .info-box strong { color: var(--text); }
+
+  /* APP SCREEN */
+  #app { display: none; flex-direction: column; height: 100dvh; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+    padding-top: env(safe-area-inset-top, 0);
+    flex-shrink: 0;
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+  }
+
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-subtitle {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 1px;
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 16px;
+    transition: background 0.15s;
+  }
+
+  .icon-btn:active { background: var(--surface2); }
+  .icon-btn.active { background: var(--accent); border-color: var(--accent); }
+
+  /* DATE STRIP */
+  .date-strip {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  /* WEEK STRIP */
+  .week-strip {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .week-nav {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .week-nav:active { background: var(--surface); }
+
+  .week-days {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+  }
+
+  .day-btn {
+    flex: 1;
+    border-radius: var(--radius-sm);
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text2);
+    cursor: pointer;
+    padding: 0.4rem 0.2rem;
+    text-align: center;
+    transition: all 0.15s;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .day-btn .day-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .day-btn .day-num { font-size: 16px; font-weight: 700; }
+  .day-btn.today { border-color: var(--accent); }
+  .day-btn.today .day-num { color: var(--accent); }
+  .day-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+  .day-btn.has-changes::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 5px;
+    background: #ff6b6b;
+    border-radius: 50%;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 1rem;
+    padding: 0.4rem 1rem 0.6rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* DAY VIEW */
+  #day-view { padding: 0.75rem 1rem; }
+
+  .time-header {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .time-header:first-child { margin-top: 0; }
+
+  .lesson-card {
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.1s;
+    cursor: pointer;
+  }
+
+  .lesson-card:active { transform: scale(0.98); }
+
+  .lesson-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+
+  .lesson-card.child-0 { background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.25); }
+  .lesson-card.child-0::before { background: #6c63ff; }
+  .lesson-card.child-1 { background: rgba(78,205,196,0.10); border: 1px solid rgba(78,205,196,0.25); }
+  .lesson-card.child-1::before { background: #4ecdc4; }
+
+  .lesson-card.cancelled { opacity: 0.55; }
+  .lesson-card.cancelled::after {
+    content: '';
+    position: absolute;
+    left: 4px; top: 50%;
+    right: 0;
+    height: 1px;
+    background: var(--text3);
+  }
+
+  .lesson-card.modified { border-style: dashed; }
+
+  .lesson-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .lesson-subject {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .lesson-time {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .lesson-meta {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .lesson-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .lesson-child-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 0.5rem;
+    display: inline-block;
+  }
+
+  .tag-0 { background: rgba(108,99,255,0.2); color: #9b95ff; }
+  .tag-1 { background: rgba(78,205,196,0.2); color: #4ecdc4; }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 100px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .badge-cancelled { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+  .badge-modified { background: rgba(255,193,7,0.2); color: #ffc107; }
+  .badge-new { background: rgba(78,205,196,0.2); color: #4ecdc4; }
+
+  /* WEEK VIEW */
+  #week-view { display: none; }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 0.75rem;
+    min-height: calc(100dvh - 200px);
+  }
+
+  .week-col {}
+
+  .week-col-header {
+    text-align: center;
+    padding: 0.4rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .week-col-header.today-col { color: var(--accent); }
+
+  .week-lesson {
+    border-radius: 6px;
+    padding: 0.35rem 0.4rem;
+    margin-bottom: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: opacity 0.1s;
+  }
+
+  .week-lesson:active { opacity: 0.7; }
+  .week-lesson.child-0 { background: rgba(108,99,255,0.2); color: #9b95ff; border-left: 2px solid #6c63ff; }
+  .week-lesson.child-1 { background: rgba(78,205,196,0.15); color: #4ecdc4; border-left: 2px solid #4ecdc4; }
+  .week-lesson.cancelled { opacity: 0.4; text-decoration: line-through; }
+  .week-lesson.modified { border-style: dashed; border-right: 1px dashed; border-top: 1px dashed; border-bottom: 1px dashed; }
+
+  .week-time { font-size: 9px; font-weight: 500; opacity: 0.7; margin-bottom: 1px; }
+  .week-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--text3);
+  }
+
+  .empty-state svg { opacity: 0.3; margin-bottom: 1rem; }
+  .empty-state p { font-size: 14px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 0.5rem;
+    gap: 3px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* LOADING */
+  #loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,15,26,0.85);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #loading p { font-size: 14px; color: var(--text2); }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 0.75rem 1.25rem;
+    font-size: 14px;
+    color: var(--text);
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+  }
+
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 150;
+    align-items: flex-end;
+  }
+
+  #modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 1.5rem;
+    width: 100%;
+    border-top: 1px solid var(--border2);
+    animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes slideUp { from { transform: translateY(100%); } }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    margin: 0 auto 1.25rem;
+  }
+
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 1rem; }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--text2); }
+  .detail-value { font-weight: 500; text-align: right; max-width: 60%; }
+
+  /* SETTINGS */
+  #settings-view { display: none; padding: 1rem; }
+
+  .settings-section { margin-bottom: 1.5rem; }
+  .settings-title { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); margin-bottom: 0.75rem; padding: 0 0.25rem; }
+
+  .settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+
+  .settings-row:last-child { border-bottom: none; }
+
+  .settings-row-info { flex: 1; min-width: 0; }
+  .settings-row-label { font-size: 15px; font-weight: 500; }
+  .settings-row-sub { font-size: 12px; color: var(--text2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .toggle {
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.2s;
+  }
+
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  .btn-danger {
+    width: 100%;
+    background: rgba(255,107,107,0.15);
+    color: #ff6b6b;
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: var(--radius);
+    padding: 0.9rem;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-danger:active { background: rgba(255,107,107,0.25); }
+
+  .last-refresh {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    padding: 0.5rem;
+  }
+
+  /* Change indicator */
+  .change-bar {
+    background: rgba(255,107,107,0.15);
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1rem;
+    margin: 0 1rem 0.5rem;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: #ff6b6b;
+    cursor: pointer;
+  }
+  .change-bar.visible { display: flex; }
+  .change-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; flex-shrink: 0; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="setup-header">
+    <div class="setup-logo">📅</div>
+    <h1>Rooster</h1>
+    <p>Gecombineerd rooster van jouw kinderen, direct vanuit Zermelo.</p>
+  </div>
+
+  <div class="setup-step">
+    <div class="step-label">Stap 1 · School</div>
+    <h3>Schoolnaam</h3>
+    <p>Vul de naam in die vóór <strong>.zportal.nl</strong> staat. Bijvoorbeeld: <em>mijnschool</em></p>
+    <div class="field-group">
+      <label>Schoolcode</label>
+      <input type="text" id="school-input" placeholder="bijv. destadsschool" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+  </div>
+
+  <div class="setup-step">
+    <div class="step-label">Stap 2 · Kinderen</div>
+    <h3>Koppelcodes</h3>
+    <p>Laat elk kind inloggen op <strong>zportal.nl</strong> → klik rechtsboven op naam → <strong>Koppel App</strong> → negen-cijferige code kopiëren.</p>
+
+    <div class="child-card">
+      <div class="child-header">
+        <div class="child-dot" style="background:#6c63ff"></div>
+        <span>Kind 1</span>
+      </div>
+      <div class="field-group">
+        <label>Naam</label>
+        <input type="text" id="child1-name" placeholder="bijv. Emma" autocorrect="off">
+      </div>
+      <div class="field-group">
+        <label>Koppelcode (9 cijfers)</label>
+        <input type="text" id="child1-code" placeholder="123456789" inputmode="numeric" maxlength="9" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="child-card">
+      <div class="child-header">
+        <div class="child-dot" style="background:#4ecdc4"></div>
+        <span>Kind 2</span>
+      </div>
+      <div class="field-group">
+        <label>Naam</label>
+        <input type="text" id="child2-name" placeholder="bijv. Liam" autocorrect="off">
+      </div>
+      <div class="field-group">
+        <label>Koppelcode (9 cijfers)</label>
+        <input type="text" id="child2-code" placeholder="123456789" inputmode="numeric" maxlength="9" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Koppelcode verlopen?</strong> Codes zijn 1 uur geldig. Haal een nieuwe op als de koppeling mislukt. Daarna slaat de app een duurzaam token op.
+    </div>
+  </div>
+
+  <button class="btn-primary" id="setup-btn" onclick="doSetup()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13 12H3"/></svg>
+    Verbinding maken
+  </button>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="topbar-title" id="topbar-title">Rooster</div>
+        <div class="topbar-subtitle" id="topbar-subtitle"></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" id="view-toggle" onclick="toggleView()" title="Wissel weergave">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </div>
+        <div class="icon-btn" onclick="refreshNow()" title="Vernieuwen">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="date-strip">
+    <div class="week-strip">
+      <button class="week-nav" onclick="prevWeek()">‹</button>
+      <div class="week-days" id="week-days"></div>
+      <button class="week-nav" onclick="nextWeek()">›</button>
+    </div>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#6c63ff"></div>
+        <span id="legend-0">Kind 1</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#4ecdc4"></div>
+        <span id="legend-1">Kind 2</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="change-bar" id="change-bar" onclick="showChanges()">
+    <div class="change-dot"></div>
+    <span id="change-text">Roosterwijzigingen gevonden</span>
+  </div>
+
+  <div class="scroll-area">
+    <div id="day-view"></div>
+    <div id="week-view"></div>
+    <div id="settings-view">
+      <div class="settings-section">
+        <div class="settings-title">Kinderen</div>
+        <div class="settings-card" id="children-settings"></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Meldingen</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Roosterwijzigingen</div>
+              <div class="settings-row-sub">Melding bij uitval of wijziging</div>
+            </div>
+            <button class="toggle on" id="notif-toggle" onclick="toggleNotif()"></button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Gegevens</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">School</div>
+              <div class="settings-row-sub" id="settings-school">—</div>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-label">Laatste synchronisatie</div>
+              <div class="settings-row-sub" id="settings-last-sync">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <button class="btn-danger" onclick="resetApp()">Opnieuw instellen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-dag" onclick="showNav('dag')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Dag
+    </button>
+    <button class="nav-btn" id="nav-week" onclick="showNav('week')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14" stroke-linecap="round"/><line x1="12" y1="14" x2="12" y2="14" stroke-linecap="round"/><line x1="16" y1="14" x2="16" y2="14" stroke-linecap="round"/><line x1="8" y1="18" x2="8" y2="18" stroke-linecap="round"/><line x1="12" y1="18" x2="12" y2="18" stroke-linecap="round"/></svg>
+      Week
+    </button>
+    <button class="nav-btn" id="nav-instellingen" onclick="showNav('instellingen')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Instellingen
+    </button>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p id="loading-text">Rooster ophalen…</p>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Modal -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  school: '',
+  children: [
+    { name: 'Kind 1', token: null, user: null },
+    { name: 'Kind 2', token: null, user: null }
+  ],
+  appointments: [[], []],
+  lastFetch: null,
+  notifEnabled: true,
+  seenChanges: []
+};
+
+let currentView = 'dag';
+let selectedDate = new Date();
+let weekOffset = 0;
+let refreshTimer = null;
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+function save() {
+  localStorage.setItem('rooster_state', JSON.stringify(state));
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem('rooster_state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+load();
+if (state.children[0].token) {
+  showApp();
+} else {
+  document.getElementById('setup').style.display = 'flex';
+}
+
+// ─── SETUP ────────────────────────────────────────────────────────────────────
+async function doSetup() {
+  const school = document.getElementById('school-input').value.trim().toLowerCase();
+  const name1 = document.getElementById('child1-name').value.trim() || 'Kind 1';
+  const code1 = document.getElementById('child1-code').value.trim().replace(/\s/g, '');
+  const name2 = document.getElementById('child2-name').value.trim() || 'Kind 2';
+  const code2 = document.getElementById('child2-code').value.trim().replace(/\s/g, '');
+
+  if (!school) { showToast('⚠️ Vul de schoolcode in'); return; }
+  if (!code1 || code1.length < 6) { showToast('⚠️ Vul de koppelcode van kind 1 in'); return; }
+  if (!code2 || code2.length < 6) { showToast('⚠️ Vul de koppelcode van kind 2 in'); return; }
+
+  const btn = document.getElementById('setup-btn');
+  btn.disabled = true;
+  btn.textContent = 'Verbinding maken…';
+  showLoading('Verbinding maken met Zermelo…');
+
+  try {
+    const [token1, token2] = await Promise.all([
+      getToken(school, code1),
+      getToken(school, code2)
+    ]);
+
+    state.school = school;
+    state.children[0] = { name: name1, token: token1, user: null };
+    state.children[1] = { name: name2, token: token2, user: null };
+    save();
+
+    hideLoading();
+    showApp();
+  } catch(e) {
+    hideLoading();
+    btn.disabled = false;
+    btn.textContent = 'Verbinding maken';
+    showToast('❌ ' + (e.message || 'Koppeling mislukt. Controleer de codes.'));
+  }
+}
+
+// Build proxy URL — routes through /zermelo-proxy edge function to avoid CORS
+function proxyUrl(school, path, params = {}) {
+  const base = new URL('/zermelo-proxy', window.location.origin);
+  base.searchParams.set('school', school);
+  base.searchParams.set('path', path);
+  for (const [k, v] of Object.entries(params)) base.searchParams.set(k, v);
+  return base.toString();
+}
+
+async function getToken(school, authCode) {
+  const url = proxyUrl(school, '/api/v3/oauth/token');
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=authorization_code&code=${encodeURIComponent(authCode)}`
+  });
+  if (!resp.ok) {
+    let detail = '';
+    try { const d = await resp.json(); detail = d.message || d.description || ''; } catch(e) {}
+    throw new Error(`Koppeling mislukt (${resp.status})${detail ? ': ' + detail : ''}. Controleer de schoolcode en koppelcode.`);
+  }
+  const data = await resp.json();
+  if (!data.access_token) throw new Error('Geen token ontvangen. Probeer een nieuwe koppelcode.');
+  return data.access_token;
+}
+
+// ─── SHOW APP ─────────────────────────────────────────────────────────────────
+function showApp() {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  // Update legend names
+  document.getElementById('legend-0').textContent = state.children[0].name;
+  document.getElementById('legend-1').textContent = state.children[1].name;
+
+  updateSettingsView();
+  renderWeekStrip();
+  fetchAllAppointments();
+
+  // Auto-refresh every 10 minutes
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(fetchAllAppointments, 10 * 60 * 1000);
+}
+
+// ─── FETCH ────────────────────────────────────────────────────────────────────
+async function fetchAllAppointments() {
+  showLoading('Rooster ophalen…');
+  try {
+    // Fetch 2 weeks of data
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(start.getDate() - start.getDay() + 1 - 7); // last Monday
+    const end = new Date(start);
+    end.setDate(end.getDate() + 28);
+
+    const [apts0, apts1] = await Promise.all([
+      fetchAppointments(0, start, end),
+      fetchAppointments(1, start, end)
+    ]);
+
+    const prev0 = state.appointments[0];
+    const prev1 = state.appointments[1];
+
+    state.appointments[0] = apts0;
+    state.appointments[1] = apts1;
+    state.lastFetch = new Date().toISOString();
+    save();
+
+    detectChanges(prev0, apts0, 0);
+    detectChanges(prev1, apts1, 1);
+
+    hideLoading();
+    renderCurrentView();
+    updateSettingsSync();
+
+  } catch(e) {
+    hideLoading();
+    showToast('⚠️ Kon rooster niet ophalen: ' + (e.message || 'Verbindingsfout'));
+    renderCurrentView();
+  }
+}
+
+async function fetchAppointments(childIdx, start, end) {
+  const { school, children } = state;
+  const token = children[childIdx].token;
+  const startTs = Math.floor(start.getTime() / 1000);
+  const endTs = Math.floor(end.getTime() / 1000);
+
+  const url = proxyUrl(school, '/api/v3/appointments', {
+    user: '~me',
+    start: startTs,
+    end: endTs,
+    valid: 'true',
+    access_token: token
+  });
+
+  const resp = await fetch(url);
+  if (resp.status === 401) throw new Error('Sessie verlopen. Ga naar Instellingen en koppel opnieuw.');
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+  const data = await resp.json();
+  return (data.response?.data || []).map(apt => ({
+    ...apt,
+    childIdx
+  }));
+}
+
+// ─── CHANGE DETECTION ─────────────────────────────────────────────────────────
+function detectChanges(prev, curr, childIdx) {
+  if (!prev || prev.length === 0) return;
+
+  const changes = [];
+  const prevMap = {};
+  prev.forEach(a => { prevMap[a.appointmentInstance || a.id] = a; });
+
+  curr.forEach(apt => {
+    const key = apt.appointmentInstance || apt.id;
+    const old = prevMap[key];
+
+    // Only flag future appointments
+    if (apt.start * 1000 < Date.now()) return;
+    const seenKey = `${key}-${apt.modified}-${apt.cancelled}`;
+    if (state.seenChanges.includes(seenKey)) return;
+
+    if (!old && apt.new) {
+      changes.push({ apt, type: 'new', childIdx });
+      state.seenChanges.push(seenKey);
+    } else if (old && !old.cancelled && apt.cancelled) {
+      changes.push({ apt, type: 'cancelled', childIdx });
+      state.seenChanges.push(seenKey);
+    } else if (old && apt.modified && !old.modified) {
+      changes.push({ apt, type: 'modified', childIdx });
+      state.seenChanges.push(seenKey);
+    }
+  });
+
+  if (changes.length > 0) {
+    showChangeBar(changes);
+    if (state.notifEnabled && 'Notification' in window && Notification.permission === 'granted') {
+      changes.forEach(c => sendNotification(c));
+    }
+  }
+
+  // Keep seenChanges list manageable
+  if (state.seenChanges.length > 200) state.seenChanges = state.seenChanges.slice(-100);
+  save();
+}
+
+function showChangeBar(changes) {
+  const bar = document.getElementById('change-bar');
+  const text = document.getElementById('change-text');
+  const names = changes.map(c => {
+    const subj = (c.apt.subjects || ['?'])[0];
+    const type = c.type === 'cancelled' ? 'uitgevallen' : c.type === 'new' ? 'toegevoegd' : 'gewijzigd';
+    return `${state.children[c.childIdx].name}: ${subj} ${type}`;
+  });
+  text.textContent = names[0] + (names.length > 1 ? ` +${names.length - 1} meer` : '');
+  bar.classList.add('visible');
+  bar._changes = changes;
+}
+
+function showChanges() {
+  const bar = document.getElementById('change-bar');
+  const changes = bar._changes || [];
+  bar.classList.remove('visible');
+  // Show first change detail
+  if (changes.length > 0) openLessonModal(changes[0].apt);
+}
+
+function sendNotification(change) {
+  const { apt, type, childIdx } = change;
+  const name = state.children[childIdx].name;
+  const subj = (apt.subjects || ['Onbekend'])[0];
+  const time = formatTime(apt.start);
+  const body = type === 'cancelled' ? `${subj} om ${time} is uitgevallen`
+    : type === 'new' ? `${subj} om ${time} is toegevoegd`
+    : `${subj} om ${time} is gewijzigd`;
+  new Notification(`${name} · Roosterwijziging`, { body, icon: 'icon-192.png' });
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderCurrentView() {
+  if (currentView === 'dag') renderDayView();
+  else if (currentView === 'week') renderWeekView();
+}
+
+function renderWeekStrip() {
+  const strip = document.getElementById('week-days');
+  const today = new Date();
+  const weekStart = getWeekStart(today, weekOffset);
+  const days = ['Ma', 'Di', 'Wo', 'Do', 'Vr'];
+
+  strip.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + i);
+
+    const isToday = sameDay(d, today);
+    const isSelected = sameDay(d, selectedDate);
+
+    const hasChange = state.appointments.flat().some(a =>
+      a && (a.cancelled || a.modified) && sameDay(new Date(a.start * 1000), d)
+    );
+
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' +
+      (isToday ? ' today' : '') +
+      (isSelected ? ' selected' : '') +
+      (hasChange ? ' has-changes' : '');
+    btn.innerHTML = `<span class="day-label">${days[i]}</span><span class="day-num">${d.getDate()}</span>`;
+    btn.onclick = () => selectDay(d);
+    strip.appendChild(btn);
+  }
+}
+
+function selectDay(d) {
+  selectedDate = new Date(d);
+  renderWeekStrip();
+  if (currentView === 'dag') renderDayView();
+  updateTopbar();
+}
+
+function renderDayView() {
+  const container = document.getElementById('day-view');
+  const apts = getAppointmentsForDay(selectedDate);
+
+  if (apts.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+          <line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>
+        </svg>
+        <p>Geen lessen op deze dag</p>
+      </div>`;
+    return;
+  }
+
+  // Group by period/time block
+  let html = '';
+  let lastHour = -1;
+
+  apts.forEach(apt => {
+    const hour = new Date(apt.start * 1000).getHours();
+    if (hour !== lastHour) {
+      const label = hour < 12 ? 'Ochtend' : hour < 13 ? 'Middag' : 'Middag';
+      html += `<div class="time-header">${label}</div>`;
+      lastHour = hour;
+    }
+
+    const subj = (apt.subjects || ['?']).join(', ');
+    const teacher = (apt.teachers || []).join(', ');
+    const loc = (apt.locations || []).join(', ');
+    const childName = state.children[apt.childIdx].name;
+
+    const cancelled = apt.cancelled;
+    const modified = apt.modified;
+    const isNew = apt.new;
+
+    let badges = '';
+    if (cancelled) badges += `<span class="badge badge-cancelled">Uitgevallen</span> `;
+    if (modified && !cancelled) badges += `<span class="badge badge-modified">Gewijzigd</span> `;
+    if (isNew) badges += `<span class="badge badge-new">Nieuw</span> `;
+
+    html += `
+      <div class="lesson-card child-${apt.childIdx} ${cancelled ? 'cancelled' : ''} ${modified ? 'modified' : ''}"
+           onclick="openLessonModal(${JSON.stringify(apt).replace(/"/g, '&quot;')})">
+        <div class="lesson-top">
+          <div class="lesson-subject">${subj}</div>
+          <div class="lesson-time">${formatTime(apt.start)}–${formatTime(apt.end)}</div>
+        </div>
+        <div class="lesson-meta">
+          ${teacher ? `<div class="lesson-meta-item"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> ${teacher}</div>` : ''}
+          ${loc ? `<div class="lesson-meta-item"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${loc}</div>` : ''}
+        </div>
+        ${badges ? `<div style="margin-top:0.5rem">${badges}</div>` : ''}
+        <span class="lesson-child-tag tag-${apt.childIdx}">${childName}</span>
+      </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderWeekView() {
+  const container = document.getElementById('week-view');
+  const today = new Date();
+  const weekStart = getWeekStart(today, weekOffset);
+  const days = ['Ma', 'Di', 'Wo', 'Do', 'Vr'];
+
+  let html = '<div class="week-grid">';
+
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + i);
+    const isToday = sameDay(d, today);
+
+    const apts = getAppointmentsForDay(d);
+
+    html += `<div class="week-col">
+      <div class="week-col-header ${isToday ? 'today-col' : ''}">${days[i]} ${d.getDate()}</div>`;
+
+    if (apts.length === 0) {
+      html += `<div style="text-align:center;padding:0.5rem;font-size:10px;color:var(--text3)">—</div>`;
+    } else {
+      apts.forEach(apt => {
+        const subj = (apt.subjects || ['?'])[0];
+        const loc = (apt.locations || [])[0] || '';
+        html += `
+          <div class="week-lesson child-${apt.childIdx} ${apt.cancelled ? 'cancelled' : ''} ${apt.modified ? 'modified' : ''}"
+               onclick="openLessonModal(${JSON.stringify(apt).replace(/"/g, '&quot;')})">
+            <div class="week-time">${formatTime(apt.start)}</div>
+            <div class="week-subject">${subj}</div>
+            ${loc ? `<div class="week-time">${loc}</div>` : ''}
+          </div>`;
+      });
+    }
+
+    html += '</div>';
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function getAppointmentsForDay(date) {
+  const all = [...state.appointments[0], ...state.appointments[1]];
+  return all
+    .filter(a => a && sameDay(new Date(a.start * 1000), date))
+    .sort((a, b) => a.start - b.start);
+}
+
+function getWeekStart(date, offset = 0) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff + offset * 7);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function sameDay(a, b) {
+  return a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+}
+
+function formatTime(ts) {
+  const d = new Date(ts * 1000);
+  return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function updateTopbar() {
+  const title = document.getElementById('topbar-title');
+  const sub = document.getElementById('topbar-subtitle');
+  if (currentView === 'instellingen') {
+    title.textContent = 'Instellingen';
+    sub.textContent = '';
+  } else {
+    title.textContent = 'Rooster';
+    sub.textContent = formatDate(selectedDate);
+  }
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function showNav(view) {
+  currentView = view;
+  ['dag', 'week', 'instellingen'].forEach(v => {
+    document.getElementById(`nav-${v}`).classList.toggle('active', v === view);
+  });
+
+  document.getElementById('day-view').style.display = view === 'dag' ? 'block' : 'none';
+  document.getElementById('week-view').style.display = view === 'week' ? 'block' : 'none';
+  document.getElementById('settings-view').style.display = view === 'instellingen' ? 'block' : 'none';
+  document.getElementById('date-strip')?.style;
+
+  updateTopbar();
+  if (view === 'dag') renderDayView();
+  else if (view === 'week') renderWeekView();
+}
+
+function toggleView() {
+  if (currentView === 'dag') showNav('week');
+  else showNav('dag');
+}
+
+function prevWeek() {
+  weekOffset--;
+  const ws = getWeekStart(new Date(), weekOffset);
+  selectedDate = new Date(ws);
+  selectedDate.setDate(selectedDate.getDate() + (new Date().getDay() === 0 ? 4 : Math.min(new Date().getDay() - 1, 4)));
+  // If current week: pick today, else Monday
+  if (weekOffset === 0) selectedDate = new Date();
+  renderWeekStrip();
+  renderCurrentView();
+  updateTopbar();
+}
+
+function nextWeek() {
+  weekOffset++;
+  const ws = getWeekStart(new Date(), weekOffset);
+  selectedDate = new Date(ws);
+  if (weekOffset === 0) selectedDate = new Date();
+  renderWeekStrip();
+  renderCurrentView();
+  updateTopbar();
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openLessonModal(apt) {
+  if (typeof apt === 'string') apt = JSON.parse(apt);
+  const child = state.children[apt.childIdx];
+  const subj = (apt.subjects || ['Onbekend']).join(', ');
+  const teacher = (apt.teachers || []).join(', ') || '—';
+  const loc = (apt.locations || []).join(', ') || '—';
+  const group = (apt.groups || []).join(', ') || '—';
+
+  let statusHtml = '';
+  if (apt.cancelled) statusHtml = `<span class="badge badge-cancelled">Uitgevallen</span>`;
+  else if (apt.modified) statusHtml = `<span class="badge badge-modified">Gewijzigd</span>`;
+  else statusHtml = `<span style="font-size:13px;color:var(--text2)">Regulier</span>`;
+
+  document.getElementById('modal-content').innerHTML = `
+    <h3>${subj}</h3>
+    <div class="detail-row"><span class="detail-label">Leerling</span><span class="detail-value">${child.name}</span></div>
+    <div class="detail-row"><span class="detail-label">Tijd</span><span class="detail-value">${formatTime(apt.start)} – ${formatTime(apt.end)}</span></div>
+    <div class="detail-row"><span class="detail-label">Docent</span><span class="detail-value">${teacher}</span></div>
+    <div class="detail-row"><span class="detail-label">Lokaal</span><span class="detail-value">${loc}</span></div>
+    <div class="detail-row"><span class="detail-label">Klas</span><span class="detail-value">${group}</span></div>
+    <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">${statusHtml}</span></div>
+    ${apt.changeDescription ? `<div class="detail-row"><span class="detail-label">Opmerking</span><span class="detail-value" style="color:var(--text2);font-size:13px">${apt.changeDescription}</span></div>` : ''}
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+function updateSettingsView() {
+  document.getElementById('settings-school').textContent = state.school + '.zportal.nl';
+  updateSettingsSync();
+
+  const cont = document.getElementById('children-settings');
+  cont.innerHTML = state.children.map((c, i) => `
+    <div class="settings-row">
+      <div class="settings-row-info">
+        <div class="settings-row-label" style="display:flex;align-items:center;gap:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${i===0?'#6c63ff':'#4ecdc4'};flex-shrink:0"></div>
+          ${c.name}
+        </div>
+        <div class="settings-row-sub">${c.token ? 'Gekoppeld ✓' : 'Niet gekoppeld'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateSettingsSync() {
+  const el = document.getElementById('settings-last-sync');
+  if (el && state.lastFetch) {
+    const d = new Date(state.lastFetch);
+    el.textContent = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) + ', ' +
+      d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  }
+}
+
+function toggleNotif() {
+  const btn = document.getElementById('notif-toggle');
+  state.notifEnabled = !state.notifEnabled;
+  btn.classList.toggle('on', state.notifEnabled);
+  save();
+
+  if (state.notifEnabled && 'Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') showToast('🔔 Meldingen ingeschakeld');
+      else showToast('Meldingen geblokkeerd in browserinstellingen');
+    });
+  }
+}
+
+function resetApp() {
+  if (confirm('Wil je alle gekoppelde accounts verwijderen?')) {
+    localStorage.removeItem('rooster_state');
+    location.reload();
+  }
+}
+
+function refreshNow() {
+  fetchAllAppointments();
+}
+
+// ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function showLoading(text = 'Laden…') {
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('loading-text').textContent = text;
+}
+
+function hideLoading() {
+  document.getElementById('loading').style.display = 'none';
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Request notification permission on first load
+if (state.children[0].token && 'Notification' in window && Notification.permission === 'default') {
+  setTimeout(() => Notification.requestPermission(), 2000);
+}
+
+// Update topbar initially
+updateTopbar();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(e => console.warn('SW:', e));
+}
+</script>
+</body>
+</html>
